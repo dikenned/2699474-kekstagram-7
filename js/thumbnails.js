@@ -1,9 +1,12 @@
+import { openBigPicture } from './big-picture.js';
+
 const thumbnailTemplate = document
   .querySelector('#picture')
   .content.querySelector('.picture');
 const container = document.querySelector('.pictures');
 
-const createThumbnail = ({ url, description, likes, comments }) => {
+const createThumbnail = (picture) => {
+  const { url, description, likes, comments } = picture;
   const thumbnail = thumbnailTemplate.cloneNode(true);
   const image = thumbnail.querySelector('.picture__img');
 
@@ -11,6 +14,11 @@ const createThumbnail = ({ url, description, likes, comments }) => {
   image.alt = description;
   thumbnail.querySelector('.picture__likes').textContent = likes;
   thumbnail.querySelector('.picture__comments').textContent = comments.length;
+
+  thumbnail.addEventListener('click', (evt) => {
+    evt.preventDefault();
+    openBigPicture(picture);
+  });
 
   return thumbnail;
 };
