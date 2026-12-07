@@ -1,12 +1,16 @@
+const COMMENTS_PER_PORTION = 5;
+
 const bigPicture = document.querySelector('.big-picture');
 const bigPictureImg = bigPicture.querySelector('.big-picture__img img');
 const likesCount = bigPicture.querySelector('.likes-count');
-const commentsCount = bigPicture.querySelector('.comments-count');
 const socialComments = bigPicture.querySelector('.social__comments');
 const socialCaption = bigPicture.querySelector('.social__caption');
 const commentCountBlock = bigPicture.querySelector('.social__comment-count');
 const commentsLoader = bigPicture.querySelector('.comments-loader');
 const closeButton = bigPicture.querySelector('.big-picture__cancel');
+
+let commentsShown = 0;
+let currentComments = [];
 
 const isEscapeKey = (evt) => evt.key === 'Escape';
 
@@ -29,15 +33,31 @@ const createCommentElement = ({ avatar, name, message }) => {
   return commentItem;
 };
 
-const renderComments = (comments) => {
-  socialComments.innerHTML = '';
+const renderCommentsPortion = () => {
+  const nextComments = currentComments.slice(
+    commentsShown,
+    commentsShown + COMMENTS_PER_PORTION
+  );
   const fragment = document.createDocumentFragment();
 
-  comments.forEach((comment) => {
+  nextComments.forEach((comment) => {
     fragment.append(createCommentElement(comment));
   });
 
   socialComments.append(fragment);
+  commentsShown += nextComments.length;
+
+  commentCountBlock.innerHTML = `${commentsShown} из <span class="comments-count">${currentComments.length}</span> комментариев`;
+
+  if (commentsShown >= currentComments.length) {
+    commentsLoader.classList.add('hidden');
+  } else {
+    commentsLoader.classList.remove('hidden');
+  }
+};
+
+const onCommentsLoaderClick = () => {
+  renderCommentsPortion();
 };
 
 const onDocumentKeydown = (evt) => {
@@ -61,13 +81,14 @@ const openBigPicture = ({ url, description, likes, comments }) => {
   bigPictureImg.src = url;
   bigPictureImg.alt = description;
   likesCount.textContent = likes;
-  commentsCount.textContent = comments.length;
   socialCaption.textContent = description;
 
-  renderComments(comments);
+  currentComments = comments;
+  commentsShown = 0;
+  socialComments.innerHTML = '';
 
-  commentCountBlock.classList.add('hidden');
-  commentsLoader.classList.add('hidden');
+  commentCountBlock.classList.remove('hidden');
+  renderCommentsPortion();
 
   bigPicture.classList.remove('hidden');
   document.body.classList.add('modal-open');
@@ -76,5 +97,6 @@ const openBigPicture = ({ url, description, likes, comments }) => {
 };
 
 closeButton.addEventListener('click', onCloseButtonClick);
+commentsLoader.addEventListener('click', onCommentsLoaderClick);
 
 export { openBigPicture };
